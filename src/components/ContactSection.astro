@@ -1,0 +1,49 @@
+---
+// ContactSection.astro — Wrapper para la sección de contacto
+import Contact from './Contact.jsx';
+---
+
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag reveal">📬 Contacto</div>
+      <h2 class="section-title reveal">Trabajemos Juntos</h2>
+      <div class="section-divider reveal"></div>
+      <p class="section-subtitle reveal">
+        ¿Tienes un proyecto en mente? Estoy disponible para nuevas oportunidades
+      </p>
+    </div>
+
+    <div class="contact-wrapper reveal">
+      <Contact client:load />
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-section {
+    background: var(--gradient-section);
+  }
+
+  .contact-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 3rem;
+    max-width: 950px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    .contact-wrapper {
+      padding: 2rem 1.25rem;
+    }
+  }
+
+  /* Override Contact grid for mobile */
+  @media (max-width: 700px) {
+    :global(.contact-wrapper > div) {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

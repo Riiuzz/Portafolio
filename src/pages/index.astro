@@ -1,0 +1,31 @@
+---
+// index.astro — Página principal del portafolio
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Skills from '../components/Skills.astro';
+import Experience from '../components/Experience.astro';
+import Projects from '../components/Projects.astro';
+import Education from '../components/Education.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+---
+
+<Layout
+  title="Cristóbal Martínez — Desarrollador Full Stack | Santiago, Chile"
+  description="Ingeniero en Informática y Desarrollador Full Stack especializado en React, Node.js, Python (Django) y automatización con IA. Disponible para oportunidades laborales en Santiago, Chile."
+>
+  <Navbar />
+  <main>
+    <Hero />
+    <About />
+    <Skills />
+    <Experience />
+    <Projects />
+    <Education />
+    <ContactSection />
+  </main>
+  <Footer />
+</Layout>

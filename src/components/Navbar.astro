@@ -1,0 +1,166 @@
+---
+// Navbar.astro
+import ThemeToggle from './ThemeToggle.jsx';
+import MobileMenu from './MobileMenu.jsx';
+import { navLinks } from '../data/portfolio-data.js';
+---
+
+<header id="navbar" class="navbar">
+  <div class="container navbar-inner">
+    <!-- Logo / Brand -->
+    <a href="#hero" class="navbar-logo" aria-label="Inicio">
+      <span class="logo-bracket">&lt;</span>
+      CM
+      <span class="logo-bracket">/&gt;</span>
+    </a>
+
+    <!-- Desktop Nav Links -->
+    <nav class="navbar-links" aria-label="Navegación principal">
+      {navLinks.map(link => (
+        <a href={link.href} class="nav-link">{link.label}</a>
+      ))}
+    </nav>
+
+    <!-- Right side: Theme + Mobile menu -->
+    <div class="navbar-actions">
+      <ThemeToggle client:load />
+      <div class="mobile-only">
+        <MobileMenu client:load />
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Sticky navbar on scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      navbar?.classList.add('scrolled');
+    } else {
+      navbar?.classList.remove('scrolled');
+    }
+  }, { passive: true });
+
+  // Active link highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === `#${entry.target.id}`) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+<style>
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    transition: all 0.4s ease;
+    padding: 1.25rem 0;
+  }
+
+  .navbar.scrolled {
+    padding: 0.75rem 0;
+    background: rgba(10, 10, 15, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  [data-theme="light"] .navbar.scrolled {
+    background: rgba(248, 250, 255, 0.85);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .navbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  /* Logo */
+  .navbar-logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    transition: var(--transition);
+  }
+
+  .navbar-logo:hover {
+    color: var(--accent-primary);
+  }
+
+  .logo-bracket {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Desktop Nav Links */
+  .navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    transition: var(--transition);
+    position: relative;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--accent-primary);
+    background: rgba(0, 212, 255, 0.08);
+  }
+
+  [data-theme="light"] .nav-link:hover,
+  [data-theme="light"] .nav-link.active {
+    background: rgba(0, 112, 243, 0.08);
+  }
+
+  /* Actions */
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Mobile */
+  .mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .navbar-links {
+      display: none;
+    }
+    .mobile-only {
+      display: block;
+    }
+  }
+</style>
