@@ -21,17 +21,28 @@ export default function Contact() {
     e.preventDefault();
     setStatus('sending');
 
-    // Mailto fallback — opens email client with pre-filled data
-    const subject = encodeURIComponent(form.subject || `Contacto desde portfolio — ${form.name}`);
-    const body = encodeURIComponent(
-      `Hola Cristóbal,\n\nMe llamo ${form.name} y me contacto desde tu portfolio.\n\n${form.message}\n\nDe: ${form.email}`
-    );
-    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+    // URL del Webhook de n8n (configurada en .env)
+    const N8N_WEBHOOK_URL = import.meta.env.PUBLIC_N8N_WEBHOOK_URL;
 
-    setTimeout(() => {
-      setStatus('success');
-      setForm({ name: '', email: '', subject: '', message: '' });
-    }, 500);
+    try {
+      const response = await fetch(N8N_WEBHOOK_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      if (response.ok) {
+        setStatus('success');
+        setForm({ name: '', email: '', subject: '', message: '' });
+      } else {
+        setStatus('error');
+      }
+    } catch (error) {
+      console.error("Error al conectar con n8n:", error);
+      setStatus('error');
+    }
   };
 
   const inputStyle = {
@@ -232,14 +243,20 @@ export default function Contact() {
             boxShadow: '0 4px 20px rgba(0, 212, 255, 0.25)',
           }}
         >
-          {status === 'sending' ? '⏳ Abriendo correo...'
-           : status === 'success' ? '✅ ¡Listo! Correo abierto'
+          {status === 'sending' ? '⏳ Enviando...'
+           : status === 'success' ? '✅ ¡Mensaje enviado!'
+           : status === 'error' ? '❌ Error, intenta de nuevo'
            : '✉️ Enviar mensaje'}
         </button>
 
         {status === 'success' && (
           <p style={{ textAlign: 'center', fontSize: '0.88rem', color: '#22c55e', fontWeight: 600 }}>
-            Se abrió tu cliente de correo con el mensaje prellenado 🎉
+            ¡Gracias! Tu mensaje ha sido enviado exitosamente 🎉
+          </p>
+        )}
+        {status === 'error' && (
+          <p style={{ textAlign: 'center', fontSize: '0.88rem', color: '#ef4444', fontWeight: 600 }}>
+            Hubo un problema al enviar tu mensaje. Intenta nuevamente o escríbeme directamente a {personalInfo.email}
           </p>
         )}
       </form>
