@@ -1,46 +1,34 @@
-# Astro Starter Kit: Basics
+# Portafolio Personal - Cristóbal Martínez
 
-```sh
-npm create astro@latest -- --template basics
-```
+Este repositorio contiene el código fuente de mi portafolio web personal, diseñado para mostrar de manera profesional mi experiencia, mis habilidades técnicas y los proyectos en los que he trabajado.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Resumen del Proyecto
 
-## 🚀 Project Structure
+Este sitio web fue desarrollado con un enfoque en la velocidad y el rendimiento moderno, utilizando **Astro** como motor principal para generar páginas estáticas ultrarrápidas, junto con **React** para los componentes interactivos.
 
-Inside of your Astro project, you'll see the following folders and files:
+**Características principales:**
+- **Rendimiento:** Construido con Astro para tiempos de carga mínimos.
+- **Contacto Automatizado:** El formulario de contacto (desarrollado en React) está diseñado y preparado para integrarse de forma asíncrona mediante un Webhook hacia **n8n**, automatizando así la recepción de correos electrónicos.
+- **Gestión de Datos Centralizada:** Toda la información personal, experiencia y proyectos se gestiona fácilmente desde un único archivo (`src/data/portfolio-data.js`).
+- **Diseño Responsivo:** Interfaz adaptada tanto para dispositivos móviles como pantallas de escritorio, con soporte para modo oscuro/claro.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Desarrollo Local
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Si deseas correr este proyecto de forma local:
 
-## 🧞 Commands
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+2. **Configurar Webhook (Opcional):**
+   Asegúrate de configurar la variable `PUBLIC_N8N_WEBHOOK_URL` en tu archivo `.env` para que el formulario de contacto funcione correctamente.
 
-All commands are run from the root of the project, from a terminal:
+3. **Iniciar el servidor de desarrollo:**
+   ```bash
+   npm run dev
+   ```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+4. **Compilar para producción:**
+   ```bash
+   npm run build
+   ```
