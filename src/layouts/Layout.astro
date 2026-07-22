@@ -1,5 +1,7 @@
 ---
 // BaseLayout.astro — Layout principal del portafolio
+import ScrollToTop from '../components/ScrollToTop.astro';
+
 const {
   title = "Cristóbal Martínez — Desarrollador Full Stack",
   description = "Ingeniero en Informática y Desarrollador Full Stack especializado en React, Node.js, Python y automatización con IA."
@@ -25,6 +27,7 @@ const {
   </head>
   <body>
     <slot />
+    <ScrollToTop />
 
     <!-- Scroll reveal script -->
     <script is:inline>

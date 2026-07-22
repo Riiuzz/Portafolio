@@ -1,0 +1,122 @@
+---
+// ScrollToTop.astro — Botón flotante para regresar al inicio de la página
+---
+
+<button
+  id="scroll-to-top"
+  class="scroll-to-top"
+  aria-label="Volver arriba"
+  title="Volver arriba"
+  type="button"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="arrow-icon"
+  >
+    <path d="M18 15l-6-6-6 6"></path>
+  </svg>
+</button>
+
+<script>
+  const scrollToTopBtn = document.getElementById('scroll-to-top');
+
+  if (scrollToTopBtn) {
+    const handleScroll = () => {
+      // Mostrar el botón si se ha desplazado más de 300px
+      if (window.scrollY > 300) {
+        scrollToTopBtn.classList.add('visible');
+      } else {
+        scrollToTopBtn.classList.remove('visible');
+      }
+    };
+
+    // Event listener optimizado para scroll
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Click handler para volver arriba suavemente
+    scrollToTopBtn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // Ejecutar check inicial por si la página carga con scroll
+    handleScroll();
+  }
+</script>
+
+<style>
+  .scroll-to-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--bg-card, #13131f);
+    color: var(--accent-primary, #00d4ff);
+    border: 1.5px solid var(--border-hover, rgba(99, 179, 237, 0.35));
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 99;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px) scale(0.9);
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                box-shadow 0.3s ease,
+                color 0.3s ease;
+  }
+
+  .scroll-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+
+  .scroll-to-top:hover {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: var(--accent-glow), 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .scroll-to-top:active {
+    transform: translateY(-1px) scale(0.98);
+  }
+
+  .arrow-icon {
+    transition: transform 0.2s ease;
+  }
+
+  .scroll-to-top:hover .arrow-icon {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .scroll-to-top {
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>
