@@ -88,31 +88,33 @@ import { projects } from '../data/portfolio-data.js';
               hidden
               data-chat-expansion
             >
-              <div class="chat-expansion-header">
-                <div>
-                  <div class="chat-connection-label">
-                    <span class="chat-status-dot" aria-hidden="true"></span>
-                    Demo interactiva con n8n
+              <div class="chat-expansion-inner">
+                <div class="chat-expansion-header">
+                  <div>
+                    <div class="chat-connection-label">
+                      <span class="chat-status-dot" aria-hidden="true"></span>
+                      Demo interactiva con n8n
+                    </div>
+                    <p>Haz una pregunta y prueba el flujo de IA directamente desde mi portafolio.</p>
                   </div>
-                  <p>Haz una pregunta y prueba el flujo de IA directamente desde mi portafolio.</p>
+                  <button type="button" class="chat-close" aria-label="Cerrar chatbot" data-chat-close>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
                 </div>
-                <button type="button" class="chat-close" aria-label="Cerrar chatbot" data-chat-close>
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M18 6L6 18M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
 
-              <div
-                id={`n8n-project-chat-${idx}`}
-                class="n8n-chat-host"
-                aria-label="Chatbot corporativo con inteligencia artificial"
-                aria-busy="false"
-                data-n8n-chat
-              >
-                <div class="chat-loading" role="status" data-chat-loading>
-                  <span class="chat-loading-spinner" aria-hidden="true"></span>
-                  <span data-chat-loading-text>Preparando el chat…</span>
+                <div
+                  id={`n8n-project-chat-${idx}`}
+                  class="n8n-chat-host"
+                  aria-label="Chatbot corporativo con inteligencia artificial"
+                  aria-busy="false"
+                  data-n8n-chat
+                >
+                  <div class="chat-loading" role="status" data-chat-loading>
+                    <span class="chat-loading-spinner" aria-hidden="true"></span>
+                    <span data-chat-loading-text>Preparando el chat…</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -287,12 +289,33 @@ import { projects } from '../data/portfolio-data.js';
 
   .chat-expansion {
     min-width: 0;
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
     padding-top: 0.25rem;
-    animation: reveal-chat 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      grid-template-rows 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 280ms ease,
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding-top 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: grid-template-rows, opacity, transform;
   }
 
   .chat-expansion[hidden] {
     display: none;
+  }
+
+  .chat-expansion.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-10px);
+    padding-top: 0;
+  }
+
+  .chat-expansion-inner {
+    min-height: 0;
+    overflow: hidden;
   }
 
   .chat-expansion-header {
@@ -449,20 +472,19 @@ import { projects } from '../data/portfolio-data.js';
     --chat--footer--color: #64748b;
   }
 
-  @keyframes reveal-chat {
-    from {
-      opacity: 0;
-      transform: translateY(-12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   @keyframes spin-chat {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-expansion {
+      transition: none;
+    }
+
+    .chat-loading-spinner {
+      animation: none;
     }
   }
 
@@ -505,6 +527,8 @@ import { projects } from '../data/portfolio-data.js';
     const chatHost = card.querySelector('[data-n8n-chat]');
     const openLabel = card.querySelector('[data-chat-open-label]');
     const closeLabel = card.querySelector('[data-chat-close-label]');
+    let closeTimer;
+    let transitionToken = 0;
 
     if (!grid || !toggle || !closeButton || !expansion || !chatHost) return;
 
@@ -564,27 +588,50 @@ import { projects } from '../data/portfolio-data.js';
     };
 
     const setOpen = (open) => {
-      card.classList.toggle('is-chat-open', open);
-      grid.classList.toggle('chat-open', open);
+      if (closeTimer) window.clearTimeout(closeTimer);
+      const currentTransition = ++transitionToken;
+
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute(
         'aria-label',
         open ? 'Cerrar demo interactiva del chatbot' : 'Abrir demo interactiva del chatbot',
       );
-      expansion.hidden = !open;
       expansion.setAttribute('aria-hidden', String(!open));
       if (openLabel) openLabel.hidden = open;
       if (closeLabel) closeLabel.hidden = !open;
 
-      if (open) void initializeChat();
-
       if (open) {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        card.classList.add('is-chat-open');
+        grid.classList.add('chat-open');
+        expansion.hidden = false;
+        expansion.classList.add('is-collapsed');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (currentTransition === transitionToken) expansion.classList.remove('is-collapsed');
+          });
+        });
+
+        void initializeChat();
+
         requestAnimationFrame(() => {
           card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
           window.setTimeout(() => chatHost.querySelector('textarea')?.focus(), reduceMotion ? 0 : 450);
         });
       } else {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        expansion.classList.add('is-collapsed');
+
+        closeTimer = window.setTimeout(() => {
+          if (currentTransition !== transitionToken) return;
+          expansion.hidden = true;
+          card.classList.remove('is-chat-open');
+          grid.classList.remove('chat-open');
+          expansion.classList.remove('is-collapsed');
+        }, reduceMotion ? 0 : 540);
+
         toggle.focus();
       }
     };
