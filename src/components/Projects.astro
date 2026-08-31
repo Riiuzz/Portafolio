@@ -16,7 +16,15 @@ import { projects } from '../data/portfolio-data.js';
 
     <div class="projects-grid">
       {projects.map((project, idx) => (
-        <article class={`project-card reveal reveal-delay-${(idx % 3) + 1}`}>
+        <article
+          class:list={[
+            'project-card',
+            'reveal',
+            `reveal-delay-${(idx % 3) + 1}`,
+            { 'project-card--chat': Boolean(project.chatWebhook) },
+          ]}
+          data-chat-project={project.chatWebhook ? 'true' : undefined}
+        >
           <!-- Card header with number -->
           <div class="project-number">0{idx + 1}</div>
 
@@ -40,7 +48,24 @@ import { projects } from '../data/portfolio-data.js';
                 Código
               </a>
             )}
-            {project.demo && (
+            {project.chatWebhook ? (
+              <button
+                type="button"
+                class="project-link project-link-primary project-chat-toggle"
+                aria-label="Abrir demo interactiva del chatbot"
+                aria-expanded="false"
+                aria-controls={`project-chat-${idx}`}
+                data-chat-toggle
+                data-webhook={project.chatWebhook}
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z" />
+                  <path d="M8 9h8M8 13h5" />
+                </svg>
+                <span data-chat-open-label>Probar chatbot</span>
+                <span data-chat-close-label hidden>Cerrar chat</span>
+              </button>
+            ) : project.demo && (
               <a href={project.demo} target="_blank" rel="noopener noreferrer" class="project-link project-link-primary" aria-label="Ver demo del proyecto">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
@@ -50,10 +75,48 @@ import { projects } from '../data/portfolio-data.js';
                 Ver demo
               </a>
             )}
-            {!project.github && !project.demo && (
+            {!project.github && !project.demo && !project.chatWebhook && (
               <span class="project-link-private">🔒 Proyecto privado</span>
             )}
           </div>
+
+          {project.chatWebhook && (
+            <div
+              class="chat-expansion"
+              id={`project-chat-${idx}`}
+              aria-hidden="true"
+              hidden
+              data-chat-expansion
+            >
+              <div class="chat-expansion-header">
+                <div>
+                  <div class="chat-connection-label">
+                    <span class="chat-status-dot" aria-hidden="true"></span>
+                    Demo interactiva con n8n
+                  </div>
+                  <p>Haz una pregunta y prueba el flujo de IA directamente desde mi portafolio.</p>
+                </div>
+                <button type="button" class="chat-close" aria-label="Cerrar chatbot" data-chat-close>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div
+                id={`n8n-project-chat-${idx}`}
+                class="n8n-chat-host"
+                aria-label="Chatbot corporativo con inteligencia artificial"
+                aria-busy="false"
+                data-n8n-chat
+              >
+                <div class="chat-loading" role="status" data-chat-loading>
+                  <span class="chat-loading-spinner" aria-hidden="true"></span>
+                  <span data-chat-loading-text>Preparando el chat…</span>
+                </div>
+              </div>
+            </div>
+          )}
         </article>
       ))}
     </div>
@@ -69,6 +132,11 @@ import { projects } from '../data/portfolio-data.js';
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 1.75rem;
+  }
+
+  .projects-grid.chat-open {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
   }
 
   .project-card {
@@ -104,6 +172,18 @@ import { projects } from '../data/portfolio-data.js';
   }
 
   .project-card:hover::after {
+    opacity: 1;
+  }
+
+  .project-card--chat.is-chat-open {
+    grid-column: 1 / -1;
+    border-color: var(--border-hover);
+    background: var(--bg-card-hover);
+    box-shadow: var(--accent-glow);
+    transform: none;
+  }
+
+  .project-card--chat.is-chat-open::after {
     opacity: 1;
   }
 
@@ -176,6 +256,10 @@ import { projects } from '../data/portfolio-data.js';
     transition: var(--transition);
   }
 
+  button.project-link {
+    font-family: var(--font-body);
+  }
+
   .project-link:hover {
     color: var(--accent-primary);
     border-color: var(--accent-primary);
@@ -201,9 +285,320 @@ import { projects } from '../data/portfolio-data.js';
     font-style: italic;
   }
 
+  .chat-expansion {
+    min-width: 0;
+    padding-top: 0.25rem;
+    animation: reveal-chat 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .chat-expansion[hidden] {
+    display: none;
+  }
+
+  .chat-expansion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .chat-expansion-header p {
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-top: 0.3rem;
+  }
+
+  .chat-connection-label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .chat-status-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    box-shadow: 0 0 0 5px rgba(0, 212, 255, 0.12);
+  }
+
+  .chat-close {
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: var(--transition);
+  }
+
+  .chat-close:hover {
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    transform: rotate(4deg);
+  }
+
+  .n8n-chat-host {
+    width: 100%;
+    height: min(620px, 72vh);
+    min-height: 500px;
+    overflow: hidden;
+    border: 1px solid var(--border-hover);
+    border-radius: 18px;
+    background: #0c1020;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+    --chat--color--primary: #00d4ff;
+    --chat--color--primary-shade-50: #00b9e0;
+    --chat--color--primary--shade-100: #0099ff;
+    --chat--color--secondary: #0099ff;
+    --chat--color-secondary-shade-50: #007fd4;
+    --chat--color-white: #f0f4ff;
+    --chat--color-light: #0c1020;
+    --chat--color-light-shade-50: #151b2d;
+    --chat--color-light-shade-100: #202940;
+    --chat--color-medium: #64748b;
+    --chat--color-dark: #f0f4ff;
+    --chat--color-disabled: #64748b;
+    --chat--color-typing: #00d4ff;
+    --chat--font-family: var(--font-body);
+    --chat--border-radius: 14px;
+    --chat--header--padding: 1.1rem 1.25rem;
+    --chat--header--background: linear-gradient(135deg, #10182b 0%, #111329 55%, #15122b 100%);
+    --chat--header--color: #f0f4ff;
+    --chat--header--border-bottom: 1px solid rgba(99, 179, 237, 0.18);
+    --chat--heading--font-size: 1.15rem;
+    --chat--subtitle--font-size: 0.82rem;
+    --chat--subtitle--line-height: 1.4;
+    --chat--body--background: #0c1020;
+    --chat--message--font-size: 0.92rem;
+    --chat--message--padding: 0.8rem 1rem;
+    --chat--message--border-radius: 14px;
+    --chat--message--bot--background: #171d30;
+    --chat--message--bot--color: #dbe7ff;
+    --chat--message--bot--border: 1px solid rgba(99, 179, 237, 0.14);
+    --chat--message--user--background: linear-gradient(135deg, #0099ff, #5d45e8);
+    --chat--message--user--color: #ffffff;
+    --chat--input--container--background: #111827;
+    --chat--input--container--border: 1px solid rgba(99, 179, 237, 0.2);
+    --chat--input--container--border-radius: 14px;
+    --chat--input--container--padding: 0.3rem;
+    --chat--input--background: transparent;
+    --chat--input--text-color: #f0f4ff;
+    --chat--input--send--button--background: transparent;
+    --chat--input--send--button--color: #00d4ff;
+    --chat--input--send--button--background-hover: rgba(0, 212, 255, 0.1);
+    --chat--input--send--button--color-hover: #6ee7ff;
+    --chat--footer--padding: 0.8rem;
+    --chat--footer--background: #0f1525;
+    --chat--footer--color: #94a3b8;
+    --chat--footer--border-top: 1px solid rgba(99, 179, 237, 0.14);
+  }
+
+  .chat-loading {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .chat-loading-spinner {
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2px solid rgba(0, 212, 255, 0.22);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin-chat 0.8s linear infinite;
+  }
+
+  .chat-loading.is-error {
+    color: #fca5a5;
+  }
+
+  .chat-loading.is-error .chat-loading-spinner {
+    display: none;
+  }
+
+  :global([data-theme='light']) .n8n-chat-host {
+    background: #f7f9ff;
+    --chat--color-light: #f7f9ff;
+    --chat--color-light-shade-50: #edf2ff;
+    --chat--color-light-shade-100: #dbe5fa;
+    --chat--color-dark: #0f172a;
+    --chat--header--background: linear-gradient(135deg, #eef6ff 0%, #f4f1ff 100%);
+    --chat--header--color: #0f172a;
+    --chat--body--background: #f7f9ff;
+    --chat--message--bot--background: #ffffff;
+    --chat--message--bot--color: #1e293b;
+    --chat--input--container--background: #ffffff;
+    --chat--input--background: transparent;
+    --chat--input--text-color: #0f172a;
+    --chat--footer--background: #f1f5ff;
+    --chat--footer--color: #64748b;
+  }
+
+  @keyframes reveal-chat {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes spin-chat {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   @media (max-width: 600px) {
     .projects-grid {
       grid-template-columns: 1fr;
     }
+
+    .projects-grid.chat-open {
+      grid-template-columns: 1fr;
+    }
+
+    .project-card {
+      padding: 1.5rem;
+    }
+
+    .n8n-chat-host {
+      height: 68vh;
+      min-height: 470px;
+      border-radius: 14px;
+    }
+
+    .chat-expansion-header p {
+      max-width: 30ch;
+    }
   }
 </style>
+
+<script>
+  import '@n8n/chat/style.css';
+
+  const initializedChats = new WeakSet();
+  const initializingChats = new WeakSet();
+
+  document.querySelectorAll('[data-chat-project]').forEach((card) => {
+    const grid = card.closest('.projects-grid');
+    const toggle = card.querySelector('[data-chat-toggle]');
+    const closeButton = card.querySelector('[data-chat-close]');
+    const expansion = card.querySelector('[data-chat-expansion]');
+    const chatHost = card.querySelector('[data-n8n-chat]');
+    const openLabel = card.querySelector('[data-chat-open-label]');
+    const closeLabel = card.querySelector('[data-chat-close-label]');
+
+    if (!grid || !toggle || !closeButton || !expansion || !chatHost) return;
+
+    const initializeChat = async () => {
+      if (initializedChats.has(chatHost) || initializingChats.has(chatHost)) return;
+
+      const webhookUrl = toggle.dataset.webhook;
+      if (!webhookUrl) return;
+
+      const loading = chatHost.querySelector('[data-chat-loading]');
+      const loadingText = chatHost.querySelector('[data-chat-loading-text]');
+      initializingChats.add(chatHost);
+      chatHost.setAttribute('aria-busy', 'true');
+      loading?.classList.remove('is-error');
+      if (loadingText) loadingText.textContent = 'Preparando el chat…';
+
+      try {
+        const { createChat } = await import('@n8n/chat');
+        loading?.remove();
+
+        createChat({
+          webhookUrl,
+          target: `#${chatHost.id}`,
+          mode: 'fullscreen',
+          loadPreviousSession: false,
+          showWelcomeScreen: false,
+          defaultLanguage: 'en',
+          initialMessages: [
+            '¡Hola! 👋',
+            'Soy el chatbot corporativo de mi trabajo de título. ¿Qué te gustaría consultar?',
+          ],
+          metadata: {
+            source: 'portfolio',
+            project: 'chatbot-corporativo-ia',
+          },
+          i18n: {
+            en: {
+              title: 'Chatbot Corporativo con IA',
+              subtitle: 'Demo en vivo · Orquestada con n8n',
+              footer: 'Proyecto de título de Cristóbal Martínez',
+              getStarted: 'Iniciar conversación',
+              inputPlaceholder: 'Escribe tu pregunta aquí…',
+              closeButtonTooltip: 'Cerrar chat',
+            },
+          },
+        });
+
+        initializedChats.add(chatHost);
+      } catch (error) {
+        loading?.classList.add('is-error');
+        if (loadingText) loadingText.textContent = 'No fue posible cargar el chat. Cierra y vuelve a intentarlo.';
+        console.error('No se pudo inicializar el chat de n8n.', error);
+      } finally {
+        initializingChats.delete(chatHost);
+        chatHost.setAttribute('aria-busy', 'false');
+      }
+    };
+
+    const setOpen = (open) => {
+      card.classList.toggle('is-chat-open', open);
+      grid.classList.toggle('chat-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute(
+        'aria-label',
+        open ? 'Cerrar demo interactiva del chatbot' : 'Abrir demo interactiva del chatbot',
+      );
+      expansion.hidden = !open;
+      expansion.setAttribute('aria-hidden', String(!open));
+      if (openLabel) openLabel.hidden = open;
+      if (closeLabel) closeLabel.hidden = !open;
+
+      if (open) void initializeChat();
+
+      if (open) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        requestAnimationFrame(() => {
+          card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          window.setTimeout(() => chatHost.querySelector('textarea')?.focus(), reduceMotion ? 0 : 450);
+        });
+      } else {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    closeButton.addEventListener('click', () => setOpen(false));
+
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+      }
+    });
+  });
+</script>

@@ -85,6 +85,7 @@ export const projects = [
     title: "Chatbot Corporativo con IA",
     description: "Chatbot inteligente integrado a portal web corporativo, usando n8n para orquestación y modelos de IA.",
     techs: ["React", "Vite", "n8n", "Gemini API", "Web Scraping"],
+    chatWebhook: "https://n8n.demochatbot.cristobalmartinez.cloud/webhook/16c33621-7861-4465-bf06-0a2978c07d3a/chat",
     demo: "https://trabajotitulo.andresmmartinez.com",
   },
   {

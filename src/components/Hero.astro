@@ -1,10 +1,14 @@
 ---
 // Hero.astro — Sección principal del portafolio
 import { personalInfo } from "../data/portfolio-data.js";
+import AnimatedShaderBackground from "./AnimatedShaderBackground.jsx";
 ---
 
 <section id="hero" class="hero">
-  <!-- Animated background orbs -->
+  <!-- Animated WebGL shader background -->
+  <AnimatedShaderBackground client:only="react" />
+
+  <!-- Fallback gradient orbs (hidden when shader loads) -->
   <div class="hero-bg">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -197,12 +201,17 @@ import { personalInfo } from "../data/portfolio-data.js";
     overflow: hidden;
   }
 
-  /* Background orbs */
+  /* Background orbs — visible in light mode, hidden in dark (shader replaces) */
   .hero-bg {
     position: absolute;
     inset: 0;
     pointer-events: none;
     overflow: hidden;
+    display: none;
+  }
+
+  :global([data-theme="light"]) .hero-bg {
+    display: block;
   }
 
   .orb {
@@ -260,6 +269,8 @@ import { personalInfo } from "../data/portfolio-data.js";
     min-height: calc(100vh - 80px);
     padding-top: 2rem;
     padding-bottom: 2rem;
+    position: relative;
+    z-index: 1;
   }
 
   /* Badge */
@@ -538,6 +549,7 @@ import { personalInfo } from "../data/portfolio-data.js";
     text-transform: uppercase;
     color: var(--text-muted);
     animation: fade-in-up 1s ease 1s both;
+    z-index: 1;
   }
 
   .scroll-line {
